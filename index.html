@@ -63,8 +63,11 @@
   .hero{
     position:relative;
     background:
-      radial-gradient(ellipse at 30% 20%, rgba(217,164,65,0.35), transparent 55%),
-      linear-gradient(180deg, var(--night-deep), var(--night) 60%, var(--terracotta-dark) 150%);
+      radial-gradient(ellipse at 30% 20%, rgba(217,164,65,0.25), transparent 55%),
+      linear-gradient(180deg, rgba(19,32,47,0.82), rgba(31,49,72,0.88) 60%, rgba(153,72,29,0.75) 150%),
+      url("images/hero.jpg");
+    background-size:cover;
+    background-position:center 60%;
     color:#fbf1df;
     padding:64px 20px 90px;
     overflow:hidden;
@@ -162,15 +165,27 @@
   }
   .stage-card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(44,34,23,0.12);}
   .stage-art{
-    height:148px;
+    height:160px;
     position:relative;
     display:flex; align-items:center; justify-content:center;
     color:#fff;
+    overflow:hidden;
   }
-  .stage-art svg{width:64px; height:64px; opacity:0.95;}
+  .stage-art img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .stage-art::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.38));
+  }
+  .stage-art svg{
+    width:34px; height:34px; opacity:0.95; position:absolute; bottom:12px; right:12px;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+  }
   .stage-day{
-    position:absolute; top:12px; left:12px;
-    background:rgba(0,0,0,0.28); color:#fff; font-size:0.74rem; letter-spacing:0.05em;
+    position:absolute; top:12px; left:12px; z-index:2;
+    background:rgba(0,0,0,0.38); color:#fff; font-size:0.74rem; letter-spacing:0.05em;
     text-transform:uppercase; padding:4px 10px; border-radius:999px;
   }
   .stage-body{padding:18px 20px 20px; display:flex; flex-direction:column; gap:10px; flex:1;}
@@ -272,7 +287,7 @@
   Un sueño de toda la vida, hecho realidad entre todos nosotros.</p>
   <div class="meta-row">
     <div class="meta-pill"><b>Mayo 2027</b>Fecha prevista</div>
-    <div class="meta-pill"><b>13 etapas</b>Para repartir entre todos</div>
+    <div class="meta-pill"><b>10 días · 13 etapas</b>Para repartir entre todos</div>
     <div class="meta-pill"><b>Jordania</b>Ammán · Petra · Wadi Rum · Aqaba</div>
   </div>
 </div>
@@ -366,19 +381,19 @@
 <script>
 /* ---------- Datos del itinerario ---------- */
 const STAGES = [
-  {id:"amman-llegada", day:"Día 1", title:"Llegada a Ammán", desc:"Aterrizaje, primera noche y cena de bienvenida en la capital jordana, con vistas a las colinas de la ciudad.", price:25, group:false, theme:["#8a6d4f","#b9916a"], icon:"plane"},
-  {id:"amman-ciudad", day:"Día 2", title:"Ciudadela y centro de Ammán", desc:"Templo de Hércules, el aljibe omeya y un paseo por el zoco y la gastronomía del centro histórico.", price:20, group:false, theme:["#7a5230","#a3703f"], icon:"columns"},
-  {id:"jerash", day:"Día 2", title:"Jerash, la Roma de Oriente", desc:"Una de las ciudades grecorromanas mejor conservadas del mundo: el Arco de Adriano, el Cardo y el Ninfeo.", price:25, group:false, theme:["#6b5e86","#8f7fae"], icon:"columns"},
-  {id:"ajloun", day:"Día 3", title:"Castillo de Ajloun", desc:"Fortaleza islámica del siglo XII en lo alto de una colina boscosa, con vistas al valle del Jordán.", price:20, group:false, theme:["#4f6b4a","#79956f"], icon:"castle"},
-  {id:"madaba-nebo", day:"Día 5", title:"Madaba y Monte Nebo", desc:"El mosaico bizantino del mapa más antiguo de Tierra Santa, y el mirador desde donde Moisés divisó la tierra prometida.", price:25, group:false, theme:["#3f6b73","#5f939c"], icon:"mosaic"},
-  {id:"kerak", day:"Día 5", title:"Castillo cruzado de Kerak", desc:"Una fortaleza cruzada inmensa en el Camino de los Reyes, de camino hacia el sur.", price:20, group:false, theme:["#5a4a3f","#8a7461"], icon:"castle"},
-  {id:"mar-muerto", day:"Día 3-4", title:"Mar Muerto: flotar y barro mineral", desc:"Un día de spa natural en el punto más bajo de la Tierra: flotar sin esfuerzo y el famoso barro mineral.", price:45, group:false, theme:["#1f5f72","#3c8aa0"], icon:"wave"},
-  {id:"petra-tesoro", day:"Día 6", title:"Entrada a Petra y el Tesoro", desc:"La entrada por el Siq y la primera vista del Tesoro (Al-Khazneh), la postal más famosa de Jordania.", price:65, group:false, theme:["#a65b2e","#c98a4e"], icon:"treasury"},
-  {id:"petra-night", day:"Día 7", title:"Petra by Night", desc:"El Siq y la explanada del Tesoro iluminados por más de 1.500 velas, con música beduina en vivo.", price:25, group:false, theme:["#241c3d","#473a69"], icon:"stars"},
-  {id:"petra-monasterio", day:"Día 7", title:"El Monasterio y Petra II", desc:"La subida hasta Ad-Deir (el Monasterio) y un segundo día explorando las tumbas reales y la Pequeña Petra.", price:35, group:false, theme:["#9a5a2d","#c08a4f"], icon:"treasury"},
-  {id:"wadi-rum-jeep", day:"Día 8", title:"Wadi Rum: 4x4 y noche beduina", desc:"Un día recorriendo el desierto rojo en jeep y una noche bajo las estrellas en un campamento beduino.", price:90, group:true, theme:["#8a3b1f","#c15a2d"], icon:"desert"},
-  {id:"wadi-rum-globo", day:"Día 9", title:"Amanecer en globo sobre Wadi Rum", desc:"El capricho especial: sobrevolar el desierto en globo aerostático al amanecer. Para regalar entre varios.", price:170, group:true, theme:["#b5762a","#e0a94f"], icon:"balloon"},
-  {id:"aqaba", day:"Día 9", title:"Aqaba: snorkel en el Mar Rojo", desc:"Cierre del viaje con un paseo en barco y snorkel entre los arrecifes de coral del Mar Rojo.", price:80, group:true, theme:["#0e5c6b","#2f93a3"], icon:"fish"},
+  {id:"amman-llegada", day:"Día 1", title:"Llegada a Ammán", desc:"Aterrizaje, primera noche y cena de bienvenida en la capital jordana, con vistas a las colinas de la ciudad.", price:25, group:false, theme:["#8a6d4f","#b9916a"], icon:"plane", img:"images/amman-llegada.jpg"},
+  {id:"amman-ciudad", day:"Día 2", title:"Ciudadela y centro de Ammán", desc:"Templo de Hércules, el aljibe omeya y un paseo por el zoco y la gastronomía del centro histórico.", price:20, group:false, theme:["#7a5230","#a3703f"], icon:"columns", img:"images/amman-ciudad.jpg"},
+  {id:"jerash", day:"Día 3", title:"Jerash, la Roma de Oriente", desc:"Una de las ciudades grecorromanas mejor conservadas del mundo: el Arco de Adriano, el Cardo y el Ninfeo.", price:25, group:false, theme:["#6b5e86","#8f7fae"], icon:"columns", img:"images/jerash.jpg"},
+  {id:"ajloun", day:"Día 3", title:"Castillo de Ajloun", desc:"Fortaleza islámica del siglo XII en lo alto de una colina boscosa, con vistas al valle del Jordán.", price:20, group:false, theme:["#4f6b4a","#79956f"], icon:"castle", img:"images/ajloun.jpg"},
+  {id:"madaba-nebo", day:"Día 4", title:"Madaba y Monte Nebo", desc:"El mosaico bizantino del mapa más antiguo de Tierra Santa, y el mirador desde donde Moisés divisó la tierra prometida.", price:25, group:false, theme:["#3f6b73","#5f939c"], icon:"mosaic", img:"images/madaba-nebo.jpg"},
+  {id:"kerak", day:"Día 4", title:"Castillo cruzado de Kerak", desc:"Una fortaleza cruzada inmensa en el Camino de los Reyes, de camino hacia el sur.", price:20, group:false, theme:["#5a4a3f","#8a7461"], icon:"castle", img:"images/kerak.jpg"},
+  {id:"mar-muerto", day:"Día 5", title:"Mar Muerto: flotar y barro mineral", desc:"Un día de spa natural en el punto más bajo de la Tierra: flotar sin esfuerzo y el famoso barro mineral.", price:45, group:false, theme:["#1f5f72","#3c8aa0"], icon:"wave", img:"images/mar-muerto.jpg"},
+  {id:"petra-tesoro", day:"Día 6", title:"Entrada a Petra y el Tesoro", desc:"La entrada por el Siq y la primera vista del Tesoro (Al-Khazneh), la postal más famosa de Jordania.", price:65, group:false, theme:["#a65b2e","#c98a4e"], icon:"treasury", img:"images/petra-tesoro.jpg"},
+  {id:"petra-night", day:"Día 6", title:"Petra by Night", desc:"El Siq y la explanada del Tesoro iluminados por más de 1.500 velas, con música beduina en vivo.", price:25, group:false, theme:["#241c3d","#473a69"], icon:"stars", img:"images/petra-night.jpg"},
+  {id:"petra-monasterio", day:"Día 7", title:"El Monasterio y Petra II", desc:"La subida hasta Ad-Deir (el Monasterio) y un segundo día explorando las tumbas reales y la Pequeña Petra.", price:35, group:false, theme:["#9a5a2d","#c08a4f"], icon:"treasury", img:"images/petra-monasterio.jpg"},
+  {id:"wadi-rum-jeep", day:"Día 8", title:"Wadi Rum: 4x4 y noche beduina", desc:"Un día recorriendo el desierto rojo en jeep y una noche bajo las estrellas en un campamento beduino.", price:90, group:true, theme:["#8a3b1f","#c15a2d"], icon:"desert", img:"images/wadi-rum-jeep.jpg"},
+  {id:"wadi-rum-globo", day:"Día 9", title:"Amanecer en globo sobre Wadi Rum", desc:"El capricho especial: sobrevolar el desierto en globo aerostático al amanecer. Para regalar entre varios.", price:170, group:true, theme:["#b5762a","#e0a94f"], icon:"balloon", img:"images/wadi-rum-globo.jpg"},
+  {id:"aqaba", day:"Día 10", title:"Aqaba: snorkel en el Mar Rojo", desc:"Cierre del viaje con un paseo en barco y snorkel entre los arrecifes de coral del Mar Rojo.", price:80, group:true, theme:["#0e5c6b","#2f93a3"], icon:"fish", img:"images/aqaba.jpg"},
 ];
 
 /* ---------- Iconos SVG (trazo simple, sin librerías externas) ---------- */
@@ -409,6 +424,7 @@ function cardHTML(stage){
   return `
   <article class="stage-card" data-id="${stage.id}" data-taken="${taken}">
     <div class="stage-art" style="background:linear-gradient(135deg, ${c1}, ${c2});">
+      ${stage.img ? `<img src="${stage.img}" alt="${stage.title}" loading="lazy">` : ""}
       <span class="stage-day">${stage.day}</span>
       ${ICONS[stage.icon] || ""}
     </div>
