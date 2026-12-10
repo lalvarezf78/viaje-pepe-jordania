@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El viaje de Pepe a Jordania</title>
+<style>
+  :root{
+    --sand-50:#fbf6ee;
+    --sand-100:#f3e8d4;
+    --sand-200:#e6d2ac;
+    --terracotta:#c1622d;
+    --terracotta-dark:#99481d;
+    --night:#1f3148;
+    --night-deep:#13202f;
+    --ink:#2c2217;
+    --ink-soft:#6b5d4d;
+    --gold:#d9a441;
+    --card-bg:#ffffff;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* layout: hero (noche/desierto) -> intro -> cómo regalar -> grid de etapas -> cuenta bancaria -> footer */
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --sand-50:#171210;
+      --sand-100:#201a16;
+      --sand-200:#3a2f26;
+      --card-bg:#241d18;
+      --ink:#f3e9db;
+      --ink-soft:#c9b9a3;
+    }
+  }
+  :root[data-theme="dark"]{
+    --sand-50:#171210;
+    --sand-100:#201a16;
+    --sand-200:#3a2f26;
+    --card-bg:#241d18;
+    --ink:#f3e9db;
+    --ink-soft:#c9b9a3;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--sand-50);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:var(--font-display);
+    font-weight:600;
+    text-wrap:balance;
+  }
+  a{color:var(--terracotta-dark);}
+  img{max-width:100%;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  /* HERO */
+  .hero{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(217,164,65,0.35), transparent 55%),
+      linear-gradient(180deg, var(--night-deep), var(--night) 60%, var(--terracotta-dark) 150%);
+    color:#fbf1df;
+    padding:64px 20px 90px;
+    overflow:hidden;
+    text-align:center;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:120px;
+    background:
+      radial-gradient(circle at 15% 100%, rgba(255,255,255,0.05) 0 40%, transparent 41%),
+      radial-gradient(circle at 70% 120%, rgba(255,255,255,0.06) 0 50%, transparent 51%);
+  }
+  .hero .stars{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .kicker{
+    display:inline-block;
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(217,164,65,0.4);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(2.1rem, 5vw, 3.4rem);
+    margin:0 0 14px;
+    color:#fff;
+  }
+  .hero p.lede{
+    font-size:1.1rem;
+    max-width:620px;
+    margin:0 auto;
+    color:#e9dcc6;
+  }
+  .hero .meta-row{
+    display:flex; flex-wrap:wrap; gap:14px; justify-content:center;
+    margin-top:30px;
+  }
+  .meta-pill{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;
+    padding:10px 18px;
+    font-size:0.92rem;
+    color:#f3e9d7;
+  }
+  .meta-pill b{color:#fff; display:block; font-size:1.02rem; font-family:var(--font-display);}
+
+  /* SECTIONS */
+  section{padding:56px 0;}
+  .section-title{
+    font-size:clamp(1.5rem,3vw,2rem);
+    margin:0 0 10px;
+    color:var(--terracotta-dark);
+  }
+  .section-sub{color:var(--ink-soft); max-width:680px; margin:0 0 32px; font-size:1.02rem;}
+
+  .how-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;
+  }
+  .how-card{
+    background:var(--card-bg); border:1px solid var(--sand-200); border-radius:16px; padding:22px;
+  }
+  .how-card .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; border-radius:50%;
+    background:var(--terracotta); color:#fff; font-weight:700; font-family:var(--font-display);
+    margin-bottom:12px;
+  }
+  .how-card h3{margin:0 0 6px; font-size:1.08rem;}
+  .how-card p{margin:0; color:var(--ink-soft); font-size:0.95rem;}
+
+  /* STAGE GRID */
+  .filter-row{
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px;
+  }
+  .filter-btn{
+    border:1px solid var(--sand-200); background:var(--card-bg); color:var(--ink);
+    padding:8px 16px; border-radius:999px; font-size:0.88rem; cursor:pointer; font-family:var(--font-body);
+  }
+  .filter-btn.active{background:var(--terracotta); border-color:var(--terracotta); color:#fff;}
+
+  .stage-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:24px;
+  }
+  .stage-card{
+    background:var(--card-bg); border:1px solid var(--sand-200); border-radius:20px;
+    overflow:hidden; display:flex; flex-direction:column;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .stage-card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(44,34,23,0.12);}
+  .stage-art{
+    height:148px;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+  }
+  .stage-art svg{width:64px; height:64px; opacity:0.95;}
+  .stage-day{
+    position:absolute; top:12px; left:12px;
+    background:rgba(0,0,0,0.28); color:#fff; font-size:0.74rem; letter-spacing:0.05em;
+    text-transform:uppercase; padding:4px 10px; border-radius:999px;
+  }
+  .stage-body{padding:18px 20px 20px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .stage-body h3{margin:0; font-size:1.18rem;}
+  .stage-body p.desc{margin:0; color:var(--ink-soft); font-size:0.93rem; flex:1;}
+  .stage-tags{display:flex; gap:6px; flex-wrap:wrap;}
+  .tag{
+    font-size:0.72rem; background:var(--sand-100); color:var(--ink-soft);
+    padding:3px 9px; border-radius:999px;
+  }
+  .tag.group{background:#fde8d2; color:var(--terracotta-dark);}
+  .price-row{
+    display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;
+  }
+  .price{font-family:var(--font-display); font-size:1.3rem; color:var(--terracotta-dark);}
+  .price small{font-family:var(--font-body); font-size:0.75rem; color:var(--ink-soft); font-weight:400;}
+
+  .claim-area{margin-top:6px;}
+  .btn{
+    width:100%; border:none; border-radius:12px; padding:12px 16px;
+    font-family:var(--font-body); font-weight:600; font-size:0.95rem; cursor:pointer;
+  }
+  .btn-primary{background:var(--terracotta); color:#fff;}
+  .btn-primary:hover{background:var(--terracotta-dark);}
+  .claimed-box{
+    background:var(--sand-100); border:1px dashed var(--gold); border-radius:12px;
+    padding:12px 14px; font-size:0.92rem; display:flex; flex-direction:column; gap:4px;
+  }
+  .claimed-box .by{font-family:var(--font-display); font-size:1.05rem; color:var(--terracotta-dark);}
+  .claimed-box .when{color:var(--ink-soft); font-size:0.8rem;}
+  .release-link{
+    background:none;border:none;color:var(--ink-soft);text-decoration:underline;
+    font-size:0.78rem;cursor:pointer;padding:0;text-align:left;
+  }
+  .loading-dot{color:var(--ink-soft); font-size:0.85rem;}
+
+  /* BANK BOX */
+  .bank-box{
+    background:linear-gradient(135deg,var(--night),var(--night-deep));
+    color:#f3e9d7; border-radius:24px; padding:36px; display:flex; flex-wrap:wrap; gap:28px; align-items:center; justify-content:space-between;
+  }
+  .bank-box h2{color:#fff; margin:0 0 8px;}
+  .bank-box p{color:#cdbfa8; max-width:460px; margin:0;}
+  .bank-card{
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18);
+    border-radius:16px; padding:20px 24px; min-width:280px;
+  }
+  .bank-card .label{font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold); margin-bottom:4px;}
+  .bank-card .iban{font-family:var(--font-display); font-size:1.25rem; letter-spacing:0.02em; color:#fff; word-break:break-all;}
+  .bank-card .titular{margin-top:10px; font-size:0.92rem; color:#e9dcc6;}
+  .copy-btn{
+    margin-top:14px; background:var(--gold); color:#2c2217; border:none; border-radius:10px;
+    padding:9px 16px; font-weight:700; font-size:0.85rem; cursor:pointer;
+  }
+  .copy-btn.copied{background:#7bc67e;}
+
+  footer{
+    padding:40px 20px 60px; text-align:center; color:var(--ink-soft); font-size:0.88rem;
+  }
+
+  /* MODAL */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(19,32,47,0.55);
+    display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-backdrop[hidden]{display:none;}
+  .modal{
+    background:var(--card-bg); border-radius:20px; padding:28px; max-width:400px; width:100%;
+  }
+  .modal h3{margin:0 0 6px;}
+  .modal p.sub{color:var(--ink-soft); font-size:0.9rem; margin:0 0 16px;}
+  .modal input{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--sand-200);
+    font-size:1rem; font-family:var(--font-body); margin-bottom:6px; background:var(--sand-50); color:var(--ink);
+  }
+  .modal .err{color:var(--terracotta-dark); font-size:0.82rem; min-height:1.2em; margin-bottom:10px;}
+  .modal-actions{display:flex; gap:10px; margin-top:6px;}
+  .btn-ghost{background:var(--sand-100); color:var(--ink);}
+
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--night-deep); color:#fff; padding:12px 20px; border-radius:12px;
+    font-size:0.9rem; z-index:60; box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast[hidden]{display:none;}
+
+  @media (max-width:560px){
+    section{padding:40px 0;}
+    .bank-box{padding:26px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kicker">80 cumpleaños · el regalo de todos</div>
+  <h1>El viaje de Pepe a Jordania</h1>
+  <p class="lede">Petra, el desierto de Wadi Rum, el Mar Muerto y el Mar Rojo. Un sueño de toda la vida, hecho realidad entre todos — mayo de 2027.</p>
+  <div class="meta-row">
+    <div class="meta-pill"><b>Mayo 2027</b>Fecha prevista</div>
+    <div class="meta-pill"><b>13 etapas</b>Para repartir entre todos</div>
+    <div class="meta-pill"><b>Jordania</b>Ammán · Petra · Wadi Rum · Aqaba</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="intro">
+    <h2 class="section-title">La idea</h2>
+    <p class="section-sub">
+      El sueño de Pepe siempre ha sido pisar Petra. Para su 80 cumpleaños, en vez de un regalo cualquiera,
+      hemos dividido el viaje en etapas: cada una es una excursión, una noche o una experiencia del recorrido.
+      Elige la que más te guste, "regálasela" dejando tu nombre (o el de tu grupo), y haz el ingreso correspondiente.
+      Así, entre todos, le damos a Pepe el viaje completo — y cada etapa llevará escrito quién se lo regaló.
+    </p>
+  </section>
+
+  <section id="como">
+    <h2 class="section-title">Cómo regalar una etapa</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="num">1</div>
+        <h3>Elige tu etapa</h3>
+        <p>Mira las tarjetas de abajo y escoge la que más te guste. Puedes regalarla tú solo/a o apuntaros varios juntos.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">2</div>
+        <h3>Márcala con tu nombre</h3>
+        <p>Pulsa "Regalar esta etapa" y escribe tu nombre o el de tu grupo (ej. "Los primos de Valencia"). Quedará marcada al momento para que todos la veáis.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">3</div>
+        <h3>Haz el ingreso</h3>
+        <p>Transfiere el importe a la cuenta indicada al final de la página, poniendo como concepto el nombre de la etapa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="etapas">
+    <h2 class="section-title">El itinerario, etapa a etapa</h2>
+    <p class="section-sub">Los importes son una aportación orientativa (precios reales de tours y entradas en Jordania); se ajustarán más cerca de la fecha. Las etapas marcadas como "ideal en grupo" son más caras y están pensadas para regalarse entre varias personas.</p>
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">Todas</button>
+      <button class="filter-btn" data-filter="free">Disponibles</button>
+      <button class="filter-btn" data-filter="taken">Ya regaladas</button>
+    </div>
+    <div class="stage-grid" id="stageGrid"></div>
+  </section>
+
+  <section id="cuenta">
+    <div class="bank-box">
+      <div>
+        <h2 class="display">Datos para el ingreso</h2>
+        <p>Indica en el concepto el nombre de la etapa que regalas, para que podamos llevar la cuenta. Cualquier duda, escríbeme a mí (Laura) por WhatsApp.</p>
+      </div>
+      <div class="bank-card">
+        <div class="label">IBAN</div>
+        <div class="iban" id="ibanText">ES10 1465 0703 4117 1215 5719</div>
+        <div class="titular">Titular: Laura Álvarez de Frutos</div>
+        <button class="copy-btn" id="copyBtn">Copiar IBAN</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Organiza Laura · para el 80 cumpleaños de Pepe · Jordania, mayo de 2027
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Regalar etapa</h3>
+    <p class="sub" id="modalSub"></p>
+    <input type="text" id="nameInput" placeholder="Tu nombre o el de tu grupo" maxlength="60">
+    <div class="err" id="modalErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="confirmBtn">Confirmar regalo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ---------- Datos del itinerario ---------- */
+const STAGES = [
+  {id:"amman-llegada", day:"Día 1", title:"Llegada a Ammán", desc:"Aterrizaje, primera noche y cena de bienvenida en la capital jordana, con vistas a las colinas de la ciudad.", price:25, group:false, theme:["#8a6d4f","#b9916a"], icon:"plane"},
+  {id:"amman-ciudad", day:"Día 2", title:"Ciudadela y centro de Ammán", desc:"Templo de Hércules, el aljibe omeya y un paseo por el zoco y la gastronomía del centro histórico.", price:20, group:false, theme:["#7a5230","#a3703f"], icon:"columns"},
+  {id:"jerash", day:"Día 2", title:"Jerash, la Roma de Oriente", desc:"Una de las ciudades grecorromanas mejor conservadas del mundo: el Arco de Adriano, el Cardo y el Ninfeo.", price:25, group:false, theme:["#6b5e86","#8f7fae"], icon:"columns"},
+  {id:"ajloun", day:"Día 3", title:"Castillo de Ajloun", desc:"Fortaleza islámica del siglo XII en lo alto de una colina boscosa, con vistas al valle del Jordán.", price:20, group:false, theme:["#4f6b4a","#79956f"], icon:"castle"},
+  {id:"madaba-nebo", day:"Día 5", title:"Madaba y Monte Nebo", desc:"El mosaico bizantino del mapa más antiguo de Tierra Santa, y el mirador desde donde Moisés divisó la tierra prometida.", price:25, group:false, theme:["#3f6b73","#5f939c"], icon:"mosaic"},
+  {id:"kerak", day:"Día 5", title:"Castillo cruzado de Kerak", desc:"Una fortaleza cruzada inmensa en el Camino de los Reyes, de camino hacia el sur.", price:20, group:false, theme:["#5a4a3f","#8a7461"], icon:"castle"},
+  {id:"mar-muerto", day:"Día 3-4", title:"Mar Muerto: flotar y barro mineral", desc:"Un día de spa natural en el punto más bajo de la Tierra: flotar sin esfuerzo y el famoso barro mineral.", price:45, group:false, theme:["#1f5f72","#3c8aa0"], icon:"wave"},
+  {id:"petra-tesoro", day:"Día 6", title:"Entrada a Petra y el Tesoro", desc:"La entrada por el Siq y la primera vista del Tesoro (Al-Khazneh), la postal más famosa de Jordania.", price:65, group:false, theme:["#a65b2e","#c98a4e"], icon:"treasury"},
+  {id:"petra-night", day:"Día 7", title:"Petra by Night", desc:"El Siq y la explanada del Tesoro iluminados por más de 1.500 velas, con música beduina en vivo.", price:25, group:false, theme:["#241c3d","#473a69"], icon:"stars"},
+  {id:"petra-monasterio", day:"Día 7", title:"El Monasterio y Petra II", desc:"La subida hasta Ad-Deir (el Monasterio) y un segundo día explorando las tumbas reales y la Pequeña Petra.", price:35, group:false, theme:["#9a5a2d","#c08a4f"], icon:"treasury"},
+  {id:"wadi-rum-jeep", day:"Día 8", title:"Wadi Rum: 4x4 y noche beduina", desc:"Un día recorriendo el desierto rojo en jeep y una noche bajo las estrellas en un campamento beduino.", price:90, group:true, theme:["#8a3b1f","#c15a2d"], icon:"desert"},
+  {id:"wadi-rum-globo", day:"Día 9", title:"Amanecer en globo sobre Wadi Rum", desc:"El capricho especial: sobrevolar el desierto en globo aerostático al amanecer. Para regalar entre varios.", price:170, group:true, theme:["#b5762a","#e0a94f"], icon:"balloon"},
+  {id:"aqaba", day:"Día 9", title:"Aqaba: snorkel en el Mar Rojo", desc:"Cierre del viaje con un paseo en barco y snorkel entre los arrecifes de coral del Mar Rojo.", price:80, group:true, theme:["#0e5c6b","#2f93a3"], icon:"fish"},
+];
+
+/* ---------- Iconos SVG (trazo simple, sin librerías externas) ---------- */
+const ICONS = {
+  plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 3.5 3 10l4 1 1.5 4 2-1.8L14 17l1.5-5.5L21 8l-3-3-5 2.3L10.5 3.5Z"/></svg>',
+  columns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h16M5 20V9M9 20V9M15 20V9M19 20V9M3 9l9-5 9 5"/></svg>',
+  castle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21V10H2l2-3h1V5h2v2h2V5h2v2h2V5h2v2h1l2 3h-2v11H4Zm4-6h8"/></svg>',
+  mosaic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>',
+  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 18c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/></svg>',
+  treasury:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21V9l8-6 8 6v12H4Z"/><path d="M9 21v-7h6v7"/></svg>',
+  stars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>',
+  desert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 18c3-5 5-7 7-7s3 4 5 4 3-6 5-6 2 3 3 3M2 21h20"/></svg>',
+  balloon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a6 6 0 0 1 6 6c0 4-3 6-4 8h-4c-1-2-4-4-4-8a6 6 0 0 1 6-6Z"/><path d="M10 16h4l-1 3h-2l-1-3Z"/></svg>',
+  fish:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12c4-5 10-6 14-3M3 12c4 5 10 6 14 3M17 9c2 1 3 2 4 3-1 1-2 2-4 3"/></svg>',
+};
+
+const grid = document.getElementById("stageGrid");
+let currentFilter = "all";
+let claims = {}; // id -> {name, ts}
+let dbRef = null;
+
+function euro(n){ return n.toLocaleString("es-ES") + " €"; }
+
+function cardHTML(stage){
+  const claim = claims[stage.id];
+  const taken = !!(claim && claim.name);
+  const [c1,c2] = stage.theme;
+  return `
+  <article class="stage-card" data-id="${stage.id}" data-taken="${taken}">
+    <div class="stage-art" style="background:linear-gradient(135deg, ${c1}, ${c2});">
+      <span class="stage-day">${stage.day}</span>
+      ${ICONS[stage.icon] || ""}
+    </div>
+    <div class="stage-body">
+      <h3>${stage.title}</h3>
+      <p class="desc">${stage.desc}</p>
+      <div class="stage-tags">
+        ${stage.group ? '<span class="tag group">Ideal en grupo</span>' : '<span class="tag">Para regalar solo/a</span>'}
+      </div>
+      <div class="price-row">
+        <span class="price">${euro(stage.price)} <small>aportación orientativa</small></span>
+      </div>
+      <div class="claim-area" data-role="claim-area">
+        ${renderClaimArea(stage, claim, taken)}
+      </div>
+    </div>
+  </article>`;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderClaimArea(stage, claim, taken){
+  if (taken){
+    const when = claim.ts ? new Date(claim.ts).toLocaleDateString("es-ES", {day:"numeric", month:"short", year:"numeric"}) : "justo ahora";
+    return `
+      <div class="claimed-box">
+        <span>🎁 Regalada por</span>
+        <span class="by"></span>
+        <span class="when">${when}</span>
+      </div>`;
+  }
+  return `<button class="btn btn-primary" data-action="claim">Regalar esta etapa</button>`;
+}
+
+function renderGrid(){
+  const filtered = STAGES.filter(s => {
+    const taken = !!(claims[s.id] && claims[s.id].name);
+    if (currentFilter === "free") return !taken;
+    if (currentFilter === "taken") return taken;
+    return true;
+  });
+  grid.innerHTML = filtered.map(cardHTML).join("");
+  // set claimed names via textContent (never innerHTML, el nombre lo escribe un invitado)
+  filtered.forEach(stage => {
+    const claim = claims[stage.id];
+    if (claim && claim.name){
+      const card = grid.querySelector(`.stage-card[data-id="${CSS.escape(stage.id)}"] .by`);
+      if (card) card.textContent = claim.name;
+    }
+  });
+}
+
+/* ---------- Modal de regalo ---------- */
+const backdrop = document.getElementById("modalBackdrop");
+const modalTitle = document.getElementById("modalTitle");
+const modalSub = document.getElementById("modalSub");
+const nameInput = document.getElementById("nameInput");
+const modalErr = document.getElementById("modalErr");
+let activeStageId = null;
+
+function openModal(stage){
+  activeStageId = stage.id;
+  modalTitle.textContent = "Regalar: " + stage.title;
+  modalSub.textContent = "Aportación orientativa " + euro(stage.price) + ". Escribe tu nombre o el de tu grupo.";
+  nameInput.value = "";
+  modalErr.textContent = "";
+  backdrop.hidden = false;
+  setTimeout(()=> nameInput.focus(), 50);
+}
+function closeModal(){ backdrop.hidden = true; activeStageId = null; }
+document.getElementById("cancelBtn").addEventListener("click", closeModal);
+backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> t.hidden = true, 3200);
+}
+
+document.getElementById("confirmBtn").addEventListener("click", async () => {
+  const name = nameInput.value.trim();
+  if (!name){ modalErr.textContent = "Escribe un nombre, por favor."; return; }
+  if (!dbRef){ modalErr.textContent = "No se ha podido conectar con la base de datos. Prueba a recargar la página, o dile a Laura el nombre de la etapa por WhatsApp."; return; }
+  const stageId = activeStageId;
+  try{
+    const docRef = dbRef.collection("stages").doc(stageId);
+    const snap = await docRef.get();
+    if (snap && snap.exists && snap.data() && snap.data().name){
+      modalErr.textContent = "Uy, esta etapa ya la ha regalado " + snap.data().name + ". Elige otra :)";
+      claims[stageId] = snap.data();
+      renderGrid();
+      return;
+    }
+    await docRef.set({ name, ts: Date.now() });
+    claims[stageId] = { name, ts: Date.now() };
+    renderGrid();
+    closeModal();
+    showToast("¡Gracias! Has regalado esta etapa.");
+  }catch(err){
+    modalErr.textContent = "No se pudo guardar el regalo. Inténtalo de nuevo en unos segundos.";
+  }
+});
+
+grid.addEventListener("click", (e) => {
+  const card = e.target.closest(".stage-card");
+  if (!card) return;
+  const stageId = card.dataset.id;
+  const stage = STAGES.find(s => s.id === stageId);
+  if (e.target.dataset.action === "claim"){
+    openModal(stage);
+  }
+});
+
+/* ---------- Filtros ---------- */
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+
+/* ---------- Copiar IBAN ---------- */
+document.getElementById("copyBtn").addEventListener("click", async (e) => {
+  const iban = document.getElementById("ibanText").textContent.trim();
+  try{
+    await navigator.clipboard.writeText(iban);
+    e.target.textContent = "¡Copiado!";
+    e.target.classList.add("copied");
+    setTimeout(()=>{ e.target.textContent = "Copiar IBAN"; e.target.classList.remove("copied"); }, 2200);
+  }catch(err){ /* el viewer puede bloquear el portapapeles; el IBAN ya está visible como texto */ }
+});
+
+/* ---------- Render inicial (sin esperar a la conexión) ---------- */
+renderGrid();
+
+/* ---------- Conexión con Firebase (tu base de datos propia) ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBG3GIEJDMFUn1k1pd7s-4z9AUUSHKUgvw",
+  authDomain: "viaje-pepe-jordania.firebaseapp.com",
+  projectId: "viaje-pepe-jordania",
+  storageBucket: "viaje-pepe-jordania.firebasestorage.app",
+  messagingSenderId: "1081564515212",
+  appId: "1:1081564515212:web:60ab42a3f3b0d8f0fd24a9"
+};
+
+try{
+  firebase.initializeApp(firebaseConfig);
+  dbRef = firebase.firestore();
+  dbRef.collection("stages").onSnapshot(
+    snap => {
+      const next = {};
+      snap.forEach(d => {
+        const data = d.data() || {};
+        let ts = null;
+        if (data.ts && typeof data.ts.toMillis === "function") ts = data.ts.toMillis();
+        else if (typeof data.ts === "number") ts = data.ts;
+        next[d.id] = { name: data.name, ts };
+      });
+      claims = next;
+      renderGrid();
+    },
+    err => {
+      console.error("Firestore onSnapshot error:", err);
+      showToast("No se pudo conectar con la base de datos. Revisa las reglas de Firestore.");
+    }
+  );
+}catch(err){
+  console.error("No se pudo inicializar Firebase:", err);
+}
+</script>
+</body>
+</html>
